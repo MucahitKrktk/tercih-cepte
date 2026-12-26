@@ -14,6 +14,9 @@ export const FAMILIES: Family[] = [
   family("Veri", "veri", "Verinin toplanması, saklanması, işlenmesi ve çözümlenmesi üzerinedir."),
 ];
 
+/** Bundan az plan varsa bölümün geneli hakkında konuşulmaz */
+export const ENOUGH_PLANS = 4;
+
 export const familyOf = (name: string) => FAMILIES.find((f) => f.name === name)!;
 
 export const SUBJECTS = {

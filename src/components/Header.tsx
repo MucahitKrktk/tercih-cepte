@@ -10,7 +10,7 @@ export function Header() {
     <header className="head wrap">
       <ListLink className="brand">Tercih Cepte</ListLink>
       <ListLink current={path === "/" || path.startsWith("/program")}>Bölüm bul</ListLink>
-      <Link href="/bolum/bilgisayar/" aria-current={page("/bolum")}>Bölümleri tanı</Link>
+      <Link href="/bolum/" aria-current={page("/bolum")}>Bölümleri tanı</Link>
       <Link href="/veri/" className="extra" aria-current={page("/veri")}>Veri hakkında</Link>
     </header>
   );

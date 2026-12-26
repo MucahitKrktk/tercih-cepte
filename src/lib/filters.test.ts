@@ -4,6 +4,7 @@ import { DEPARTMENTS, REGULAR } from "./data";
 import { readCodes, toggled } from "./device";
 import { counts, EMPTY, fromQuery, isFiltered, OPTIONS, search, toQuery, type Filters } from "./filters";
 import { FAMILIES } from "./families";
+import { PROFILES } from "./profiles";
 import { fold, num, parseRank, score } from "./format";
 
 const f = (x: Partial<Filters>): Filters => ({ ...EMPTY, ...x });
@@ -147,5 +148,18 @@ describe("veri", () => {
   it("her bölümün açıklaması var", () => {
     expect(FAMILIES.map((x) => x.name).sort()).toEqual(Object.keys(families).sort());
     expect(DEPARTMENTS.every((x) => FAMILIES.some((y) => y.name === x.family))).toBe(true);
+  });
+});
+
+describe("bölüm tanıtımları", () => {
+  it("her bölümün tanıtımı var ve yalnızca var olan bölümlere gönderir", () => {
+    const names = FAMILIES.map((f) => f.name);
+    expect(Object.keys(PROFILES).sort()).toEqual([...names].sort());
+    for (const [name, p] of Object.entries(PROFILES)) {
+      for (const other of [p.against, ...p.versus.map((v) => v[0])]) {
+        expect(names, name).toContain(other);
+        expect(other).not.toBe(name);
+      }
+    }
   });
 });

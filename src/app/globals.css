@@ -150,6 +150,25 @@ section[hidden] { display: none; }
 .bars > * { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; width: 100%; }
 .bars i { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--blue) var(--v), var(--sky-light) var(--v)); }
 
+.intro { margin: -6px 0 16px; }
+.prose p { font-size: 17px; line-height: 1.6; max-width: 68ch; }
+.prose p + p { margin-top: 12px; }
+.jobs { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 36px; }
+.jobs.one { grid-template-columns: minmax(0, 1fr); }
+.jobs dt { font-size: 16px; font-weight: 600; color: var(--navy); }
+.jobs dd { line-height: 1.45; margin-top: 2px; }
+.suits { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 36px; }
+.suits h3 { font-size: 16px; padding-bottom: 8px; }
+.suits li { padding: 9px 0; border-top: 1px solid var(--line); line-height: 1.45; }
+.guide { display: grid; gap: 24px; padding-block: 28px 64px; }
+.families { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.families li { position: relative; padding: 20px 22px; display: flex; flex-direction: column; gap: 6px; }
+.families li:hover { border-color: var(--blue); }
+.families h2 { font-size: 20px; margin-top: auto; padding-top: 10px; }
+.families a { text-decoration: none; }
+.families a::after { content: ""; position: absolute; inset: 0; border-radius: 12px; }
+.families li:hover a { color: var(--blue); }
+
 /* tablolar */
 table { border-collapse: collapse; width: 100%; }
 th { font-weight: 400; font-size: 13.5px; color: var(--gray); text-align: left; padding: 0 14px 8px 0; }
@@ -158,6 +177,7 @@ tbody th { font-size: 16px; color: var(--ink); }
 .scroll { overflow-x: auto; }
 .num :is(td, th):not(:first-child) { text-align: right; white-space: nowrap; }
 .num :is(td, th):last-child { padding-right: 0; }
+.num tbody .group { font-size: 13.5px; font-weight: 600; color: var(--gray); padding-top: 16px; }
 .big { font-size: 20px; }
 
 /* ders planı */
@@ -221,7 +241,7 @@ footer { background: #fff; border-top: 1px solid var(--line); padding-block: 24p
   .facts > div:nth-child(odd) { border-left: 0; }
   .facts dd { font-size: 19px; }
   .tabs > div, .tabs > nav { gap: 22px; }
-  .terms, .pair, .people ul { grid-template-columns: minmax(0, 1fr); }
+  .terms, .pair, .people ul, .jobs, .suits, .families { grid-template-columns: minmax(0, 1fr); }
   .years { gap: 6px; flex-wrap: nowrap; }
   .years button { flex: 1; padding: 8px 4px; text-align: center; }
 }

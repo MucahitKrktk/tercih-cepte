@@ -52,4 +52,10 @@ export interface Details {
   accr: Accreditation[];
   plan: Plan | null;
 }
-export interface FamilyStats { plans: number; mix: MixRow[]; courses: [string, number][] }
+export interface FamilyStats {
+  plans: number;
+  mix: MixRow[];
+  courses: [string, number][];
+  /** [konu, kaç planda zorunlu]; sıra bütün bölümlerde aynıdır */
+  topics: [string, number][];
+}

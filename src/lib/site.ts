@@ -23,6 +23,18 @@ export function nearest(p: Program, count: number): Program[] {
     .sort(byRank);
 }
 
+/** İki bölümün zorunlu derslerinin en çok ayrıldığı konular: önce burada fazla olanlar, sonra az olanlar */
+export function topicGap(family: string, against: string) {
+  const [a, b] = [FAMILY_STATS[family], FAMILY_STATS[against]];
+  // Az planda bir iki üniversitenin tercihi bölümün özelliği gibi görünmesin
+  const enough = a.plans < 10 ? 0.4 : 0.15;
+  const rows = a.topics.map(([title, here], i) => {
+    const there = b.topics[i][1];
+    return { title, here, there, gap: here / a.plans - there / b.plans };
+  }).filter((r) => Math.abs(r.gap) >= enough).sort((x, y) => y.gap - x.gap);
+  return { more: rows.filter((r) => r.gap > 0).slice(0, 5), less: rows.filter((r) => r.gap < 0).reverse().slice(0, 4) };
+}
+
 export const coverage = {
   programs: PROGRAMS.length,
   ranked: PROGRAMS.filter((p) => p.rank).length,

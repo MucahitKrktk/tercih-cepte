@@ -59,6 +59,7 @@ test("filtrele, bölüme gir, aynı yere dön", async ({ page }) => {
 
 test("tarayıcının geri düğmesi de filtreyi korur", async ({ page }) => {
   await page.goto("./?bolum=yazilim&tur=devlet");
+  await expect(page.getByRole("checkbox", { name: /^Devlet/ })).toBeChecked(); // adres okunmadan sayı bütün liste içindir
   const text = await total(page).textContent();
   await rows(page).first().getByRole("link").click();
   await page.getByRole("button", { name: "Ders planı" }).click();
@@ -171,7 +172,7 @@ for (let part = 0; part < PARTS; part++)
   test(`bütün sayfalar telefonda taşmaz (${part + 1}/${PARTS})`, async ({ page }) => {
     test.setTimeout(120_000);
     await page.setViewportSize({ width: 390, height: 844 });
-    const fixed = ["/", "/veri/", "/karsilastir/", "/karsilastir/?k=203190981,203190981", ...["bilgisayar", "yazilim", "yapay-zeka-ve-veri", "yapay-zeka", "bilisim-sistemleri", "siber-guvenlik", "adli-bilisim", "bilgisayar-bilimleri", "veri"].map((s) => `/bolum/${s}/`)];
+    const fixed = ["/", "/bolum/", "/veri/", "/karsilastir/", "/karsilastir/?k=203190981,203190981", ...["bilgisayar", "yazilim", "yapay-zeka-ve-veri", "yapay-zeka", "bilisim-sistemleri", "siber-guvenlik", "adli-bilisim", "bilgisayar-bilimleri", "veri"].map((s) => `/bolum/${s}/`)];
     const paths = [...fixed, ...slugs.map((s) => `/program/${s}/`)].filter((_, i) => i % PARTS === part);
     const bad: string[] = [];
     for (const path of paths) {
@@ -184,3 +185,19 @@ for (let part = 0; part < PARTS; part++)
     }
     expect(bad).toEqual([]);
   });
+
+test("bölümleri tanıma: genel bakış → bölüm → karıştırılan bölüm", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("link", { name: "Bölümleri tanı" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Hangi bölüm sana göre?");
+  await expect(page.locator(".families li")).toHaveCount(9);
+  await expect(page.locator(".families li").nth(6)).toContainText("Yalnızca Fırat Üniversitesi");
+  await page.locator(".families").getByRole("link", { name: "Yazılım Mühendisliği" }).click();
+  await expect(page).toHaveURL(/\/bolum\/yazilim\/$/);
+  await expect(page.getByRole("row", { name: "Yazılım testi ve kalitesi %84 %1" })).toBeVisible();
+  await page.locator(".jobs.one").getByRole("link", { name: "Bilgisayar Mühendisliği" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bilgisayar Mühendisliği");
+  await page.goto("./bolum/adli-bilisim/"); // tek ders planından fark tablosu çıkarılmaz
+  await expect(page.getByRole("heading", { name: "Mezunlar ne iş yapar?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /ile ders farkı/ })).toHaveCount(0);
+});
