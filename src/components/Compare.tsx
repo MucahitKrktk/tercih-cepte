@@ -57,7 +57,7 @@ export function Compare() {
         </thead>
         <tbody>
           {row("2026 sırası", (p) => (p.rank ? <b className="big">{num(p.rank)}</b> : reason(p)))}
-          {row("2025 sırası", (p) => (p.past[2] ? num(p.past[2]) : "yok"))}
+          {[2025, 2024, 2023].map((year) => row(`${year} sırası`, (p) => { const r = p.past[year - 2023]; return r ? num(r) : "yok"; }))}
           {row("Puan", (p) => (p.score ? score(p.score) : "yok"))}
           {row("Yerleşen", (p) => `${p.placed} / ${p.quota}`)}
           {row("Fakülte", (p) => p.dept.faculty)}

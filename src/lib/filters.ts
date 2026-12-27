@@ -4,7 +4,7 @@ import { slugify } from "./format";
 import type { Department, Program } from "./types";
 
 export type Sort = "sira" | "ad";
-export type Key = "family" | "faculty" | "city" | "type" | "fee" | "lang";
+export type Key = "faculty" | "family" | "city" | "type" | "fee" | "lang";
 /** Her grupta birden çok seçim yapılabilir; boş liste "hepsi" demektir */
 export interface Filters extends Record<Key, string[]> {
   /** 2026 başarı sırası aralığı, uçlar dahil; 0 "sınır yok" demektir */
@@ -34,7 +34,7 @@ export const OPTIONS: Record<Key, string[]> = {
   lang: ["Türkçe", "İngilizce", "Almanca", "Fransızca"],
 };
 
-const PARAM: Record<Key, string> = { family: "bolum", faculty: "fakulte", city: "sehir", type: "tur", fee: "burs", lang: "dil" };
+const PARAM: Record<Key, string> = { faculty: "fakulte", family: "bolum", city: "sehir", type: "tur", fee: "burs", lang: "dil" };
 export const KEYS = Object.keys(PARAM) as Key[];
 const slugOf = (key: Key, value: string) => (key === "family" ? FAMILIES.find((f) => f.name === value)!.slug : slugify(value));
 

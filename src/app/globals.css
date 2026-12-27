@@ -108,6 +108,7 @@ fieldset .link { font-size: 14.5px; margin-top: 7px; }
 .program .about { display: grid; grid-template-columns: 1.3fr .8fr 1fr 1.2fr; gap: 16px; padding: 12px 22px 14px; border-top: 1px solid var(--line); }
 dt { font-size: 13.5px; color: var(--gray); }
 .program .about dd { font-weight: 500; }
+.leaders { display: flex; flex-wrap: wrap; gap: 2px 18px; padding: 0 22px 14px; font-size: 13px; color: var(--gray); }
 .more { display: block; margin: 24px auto 0; }
 
 /* bölüm sayfaları */
@@ -184,6 +185,8 @@ tbody th { font-size: 16px; color: var(--ink); }
 .num :is(td, th):not(:first-child) { text-align: right; white-space: nowrap; }
 .num :is(td, th):last-child { padding-right: 0; }
 .num tbody .group { font-size: 13.5px; font-weight: 600; color: var(--gray); padding-top: 16px; }
+.history tbody .group { font-size: 15px; color: var(--navy); }
+.history tbody tr:not(:first-child) :is(td, th) { padding-block: 7px; }
 .big { font-size: 20px; }
 
 /* ders planı */
@@ -202,8 +205,10 @@ tbody th { font-size: 16px; color: var(--ink); }
 /* düz yazı, karşılaştırma, alt bölüm */
 .text { max-width: 760px; margin-block: 28px 64px; font-size: 17px; line-height: 1.6; }
 .text p + p, .text h2 + p { margin-top: 12px; }
-.text h2 { margin: 32px 0 0; }
-.text h2:first-child { margin-top: 0; }
+.text h3 { margin: 26px 0 0; font-size: 18px; }
+.text h3 + p { margin-top: 10px; }
+.about-page { display: grid; gap: 20px; margin-block: 28px 64px; }
+.about-page .text { display: block; margin-block: 0; width: 100%; }
 .compare-box { margin-block: 28px 64px; }
 .compare { table-layout: fixed; }
 .compare thead th { color: var(--ink); font-size: 16px; vertical-align: bottom; line-height: 1.35; }
@@ -215,6 +220,7 @@ tbody th { font-size: 16px; color: var(--ink); }
 .tray .link { color: #fff; text-decoration-color: #fff8; }
 .tray a { background: var(--sky); color: var(--navy); text-decoration: none; font-weight: 700; border-radius: 8px; padding: 9px 16px; }
 .tray :focus-visible { outline-color: #fff; }
+footer p { margin-top: 6px; }
 footer { background: #fff; border-top: 1px solid var(--line); padding-block: 24px 40px; font-size: 14.5px; color: var(--gray); }
 
 @media (max-width: 980px) {
@@ -242,6 +248,7 @@ footer { background: #fff; border-top: 1px solid var(--line); padding-block: 24p
   .rank b { margin-top: 0; }
   .rank dl { max-width: 260px; }
   .program .about { grid-template-columns: 1fr 1fr; gap: 10px 16px; padding: 12px 16px 14px; }
+  .leaders { padding: 0 16px 14px; }
   .pad { padding: 18px 16px; }
   .facts { grid-template-columns: 1fr 1fr; gap: 14px 0; padding: 16px 0; }
   .facts > div { padding: 0 16px; }

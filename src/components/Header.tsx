@@ -11,7 +11,7 @@ export function Header() {
       <ListLink className="brand">Tercih Cepte</ListLink>
       <ListLink current={path === "/" || path.startsWith("/program")}>Bölüm bul</ListLink>
       <Link href="/bolum/" aria-current={page("/bolum")}>Bölümleri tanı</Link>
-      <Link href="/veri/" className="extra" aria-current={page("/veri")}>Veri hakkında</Link>
+      <Link href="/hakkinda/" className="extra" aria-current={page("/hakkinda")}>Hakkında</Link>
     </header>
   );
 }

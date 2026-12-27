@@ -59,7 +59,7 @@ export function ProgramList() {
       <div className="band">
         <Header />
         <div className="wrap finder">
-          <h1>Bilgisayar ve yazılım bölümlerini keşfet</h1>
+          <h1>Bilgisayar, yazılım ve ilgili mühendislik bölümlerini keşfedin</h1>
           <p>{DEPARTMENTS.length} bölümün başarı sırası, ders planı ve akademisyenleri tek yerde.</p>
           <div className="searchbar">
             <label>

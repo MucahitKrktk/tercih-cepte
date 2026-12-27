@@ -19,7 +19,8 @@ export default function Layout({ children }: { children: ReactNode }) {
         <footer>
           <div className="wrap">
             Kaynaklar: ÖSYM, YÖK Atlas, YÖK Akademik, MÜDEK, ABET ve üniversitelerin ders planları. Tercihten önce resmî kılavuza bak.{" "}
-            <Link className="link" href="/veri/">Veri hakkında</Link>
+            <Link className="link" href="/hakkinda/">Hakkında</Link>
+            <p>© 2026 Mücahit Karakütük</p>
           </div>
         </footer>
         <CompareTray />

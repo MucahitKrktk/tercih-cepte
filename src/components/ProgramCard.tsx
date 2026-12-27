@@ -46,6 +46,7 @@ export const ProgramCard = memo(function ProgramCard({ dept: d, programs }: Entr
     ["Öğretim üyesi", d.teachers ?? "veri yok"],
     ["Akreditasyon", accr.join(", ") || "yok"],
   ];
+  const leaders = [["Rektör", d.rector], ["Dekan", d.dean], ["Bölüm başkanı", d.head]].filter(([, name]) => name);
   return (
     <li className="card program">
       <div className="top">
@@ -58,6 +59,7 @@ export const ProgramCard = memo(function ProgramCard({ dept: d, programs }: Entr
         <Rank programs={programs} />
       </div>
       <dl className="about">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      <ul className="leaders">{leaders.map(([k, v]) => <li key={k}>{k}: {v}</li>)}</ul>
     </li>
   );
 });

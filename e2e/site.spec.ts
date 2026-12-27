@@ -77,9 +77,9 @@ test("üniversite adıyla ara, sonuç yoksa söyle", async ({ page }) => {
   await expect(page.getByText("Bu seçimlere uyan bölüm yok.")).toBeVisible();
 });
 
-test("fakülte filtresi bölüm ile şehir arasında ve ötekilerle birlikte çalışır", async ({ page }) => {
+test("fakülte filtresi bölümün üstünde ve ötekilerle birlikte çalışır", async ({ page }) => {
   await page.goto("./");
-  await expect(page.locator(".groups legend")).toHaveText(["Başarı sırası aralığı", "Bölüm", "Fakülte", "Şehir", "Üniversite türü", "Ücret ve burs", "Öğretim dili"]);
+  await expect(page.locator(".groups legend")).toHaveText(["Başarı sırası aralığı", "Fakülte", "Bölüm", "Şehir", "Üniversite türü", "Ücret ve burs", "Öğretim dili"]);
   const group = page.getByRole("group", { name: "Fakülte" });
   await group.getByRole("checkbox", { name: /^Teknoloji/ }).check();
   await page.getByRole("checkbox", { name: /^Ankara/ }).check();
@@ -141,7 +141,7 @@ test("bölüm sayfası: künye, ders planı, akademisyenler", async ({ page }) =
   await expect(record).toContainText("Rektör");
   await expect(record).toContainText("1956");
   await page.getByRole("button", { name: "Akademisyenler" }).click();
-  await expect(page.getByRole("heading", { name: "Sıra ve puan" })).toBeHidden();
+  await expect(page.getByRole("heading", { name: "2026 sıra ve puan" })).toBeHidden();
   await expect(page.locator(".people").first()).toContainText("Ahmet Coşar");
   await expect(page.locator(".people").first()).toContainText("Veri Tabanı");
   await page.reload();
@@ -202,7 +202,7 @@ for (let part = 0; part < PARTS; part++)
   test(`bütün sayfalar telefonda taşmaz (${part + 1}/${PARTS})`, async ({ page }) => {
     test.setTimeout(120_000);
     await page.setViewportSize({ width: 390, height: 844 });
-    const fixed = ["/", "/bolum/", "/veri/", "/karsilastir/", "/karsilastir/?k=203190981,203190981", ...["bilgisayar", "yazilim", "yapay-zeka-ve-veri", "yapay-zeka", "bilisim-sistemleri", "siber-guvenlik", "adli-bilisim", "bilgisayar-bilimleri", "veri"].map((s) => `/bolum/${s}/`)];
+    const fixed = ["/", "/bolum/", "/hakkinda/", "/karsilastir/", "/karsilastir/?k=203190981,203190981", ...["bilgisayar", "yazilim", "yapay-zeka-ve-veri", "yapay-zeka", "bilisim-sistemleri", "siber-guvenlik", "adli-bilisim", "bilgisayar-bilimleri", "veri"].map((s) => `/bolum/${s}/`)];
     const paths = [...fixed, ...slugs.map((s) => `/program/${s}/`)].filter((_, i) => i % PARTS === part);
     const bad: string[] = [];
     for (const path of paths) {
@@ -230,6 +230,30 @@ test("bölümleri tanıma: genel bakış → bölüm → karıştırılan bölü
   await page.goto("./bolum/adli-bilisim/"); // tek ders planından fark tablosu çıkarılmaz
   await expect(page.getByRole("heading", { name: "Mezunlar ne iş yapar?" })).toBeVisible();
   await expect(page.getByRole("heading", { name: /ile ders farkı/ })).toHaveCount(0);
+});
+
+test("önceki yılların sırası, puanı ve kontenjanı yazar", async ({ page }) => {
+  await page.goto("./program/tobb-ekonomi-ve-teknoloji-bilgisayar/");
+  const first = page.locator(".history tbody").first();
+  await expect(first.locator("tr").first()).toHaveText("Türkçe, burslu");
+  await expect(first.locator("tr th[scope=row]")).toHaveText(["2026", "2025", "2024", "2023"]);
+  await expect(first.locator("tr").nth(2)).toContainText("2.225");
+  await page.goto("./karsilastir/?k=203190981");
+  await expect(page.getByRole("row", { name: "2025 sırası 337" })).toBeVisible();
+});
+
+test("hakkında: uygulama ve veri", async ({ page }) => {
+  await page.goto("./");
+  await page.locator(".head").getByRole("link", { name: "Hakkında" }).click();
+  await expect(page).toHaveURL(/\/hakkinda\/$/);
+  await expect(page.getByRole("heading", { level: 2 })).toHaveText(["Uygulama hakkında", "Veri hakkında"]);
+  await expect(page.locator("#uygulama")).toContainText("© 2026 Mücahit Karakütük");
+  await expect(page.getByRole("link", { name: "mucahitkrktk.20@gmail.com" })).toHaveAttribute("href", "mailto:mucahitkrktk.20@gmail.com");
+});
+
+test("kartta rektör, dekan ve bölüm başkanı yazar", async ({ page }) => {
+  await page.goto("./?bolum=bilgisayar&ara=orta+doğu&sehir=ankara");
+  await expect(rows(page).first().locator(".leaders li")).toHaveText([/^Rektör: Prof\. Dr\. /, "Dekan: Prof. Dr. Görkem Külah", "Bölüm başkanı: Prof. Dr. Pınar Karagöz"]);
 });
 
 test("fakülte kartta, bölüm sayfasında ve karşılaştırmada yazar", async ({ page }) => {

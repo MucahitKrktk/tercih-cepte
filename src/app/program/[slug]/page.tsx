@@ -40,11 +40,11 @@ function Scores({ dept }: { dept: Department }) {
   const list = programsOf(dept);
   return (
     <>
-      <h2>Sıra ve puan</h2>
+      <h2>2026 sıra ve puan</h2>
       <div className="scroll">
         <table className="num">
           <thead>
-            <tr>{["Program", "2026 sırası", "Puan", "Yerleşen", "2025", "2024", "2023"].map((h) => <th key={h} scope="col">{h}</th>)}</tr>
+            <tr>{["Program", "2026 sırası", "Puan", "Yerleşen"].map((h) => <th key={h} scope="col">{h}</th>)}</tr>
           </thead>
           <tbody>
             {list.map((p) => (
@@ -56,16 +56,49 @@ function Scores({ dept }: { dept: Department }) {
                 <td>{p.rank ? <b>{num(p.rank)}</b> : <span className="gray">{reason(p)}</span>}</td>
                 <td>{p.score ? score(p.score) : <None />}</td>
                 <td>{p.placed} / {p.quota}</td>
-                {[...p.past].reverse().map((r, i) => <td key={i} className="gray">{r ? num(r) : "yok"}</td>)}
               </tr>
             ))}
           </tbody>
         </table>
       </div>
       <p className="gray small" style={{ marginTop: 12 }}>
-        Başarı sırası, programa en son yerleşen adayın sırasıdır. Sağdaki üç sütun önceki yılların sırası.
+        Başarı sırası, programa en son yerleşen adayın sırasıdır.
         {list.some((p) => p.abroad) && " Yurt dışı ortaklı programın ders planı farklı olabilir."}
       </p>
+    </>
+  );
+}
+
+/** Her program için yıllar alt alta, sıranın nasıl değiştiği görülsün */
+function History({ dept, info }: { dept: Department; info: Details }) {
+  return (
+    <>
+      <h2>Yıllara göre sıra ve puan</h2>
+      <div className="scroll">
+        <table className="num history">
+          <thead>
+            <tr>{["Yıl", "Başarı sırası", "Taban puan", "Kontenjan"].map((h) => <th key={h} scope="col">{h}</th>)}</tr>
+          </thead>
+          {programsOf(dept).map((p) => {
+            const past = [2025, 2024, 2023].map((year) => ({ year, rank: p.past[year - 2023], score: info.history[p.code][year - 2023][0], quota: info.history[p.code][year - 2023][1] }));
+            const rows = [{ year: 2026, rank: p.rank, score: p.score, quota: p.quota as number | null }, ...past.filter((r) => r.rank || r.quota)];
+            return (
+              <tbody key={p.code}>
+                <tr><th className="group" colSpan={4} scope="rowgroup">{variant(p)}{p.special && `, ${p.special} kontenjanı`}</th></tr>
+                {rows.map((r) => (
+                  <tr key={r.year}>
+                    <th scope="row">{r.year}</th>
+                    <td>{r.rank ? <b>{num(r.rank)}</b> : <span className="gray">dolmadı</span>}</td>
+                    <td>{r.score ? score(r.score) : <None />}</td>
+                    <td>{r.quota ?? <None />}</td>
+                  </tr>
+                ))}
+                {rows.length === 1 && <tr><td colSpan={4} className="gray small">Bu programın önceki yıllarda kaydı yok.</td></tr>}
+              </tbody>
+            );
+          })}
+        </table>
+      </div>
     </>
   );
 }
@@ -90,7 +123,9 @@ function Record({ dept: d, info }: { dept: Department; info: Details }) {
   const rows: [string, ReactNode][] = [
     ["Kuruluş", info.founded],
     ["Tür", d.type],
-    ["Rektör", info.rector],
+    ["Rektör", d.rector],
+    ["Dekan", d.dean],
+    ["Bölüm başkanı", d.head],
     ["Telefon", info.phone],
     ["E-posta", info.email && <a className="link" href={`mailto:${info.email}`}>{info.email}</a>],
     ["Web sitesi", info.website && <Out href={info.website}>{new URL(info.website).hostname.replace(/^www\./, "")}</Out>],
@@ -171,7 +206,7 @@ export default async function ProgramPage(props: Props) {
         {regular.length > 1 && <p className="gray small under">Sıra ve puan {variant(main)} programın. Diğerleri aşağıdaki tabloda.</p>}
       </div>
       <Tabs aside={<Record dept={d} info={info} />} tabs={[
-        { id: "genel", title: "Genel bilgi", content: <><div className="card pad"><Scores dept={d} /></div><div className="card pad"><Accreditations list={info.accr} /></div></> },
+        { id: "genel", title: "Genel bilgi", content: <><div className="card pad"><Scores dept={d} /></div><div className="card pad"><History dept={d} info={info} /></div><div className="card pad"><Accreditations list={info.accr} /></div></> },
         { id: "ders-plani", title: "Ders planı", content: <PlanBody plan={info.plan} partial={d.plan === "partial"} /> },
         { id: "akademisyenler", title: "Akademisyenler", content: <People staff={info.staff} /> },
       ]} />

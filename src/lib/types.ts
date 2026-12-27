@@ -15,6 +15,10 @@ export interface Department {
   mix: MixRow[] | null;
   plan: "ok" | "partial" | "none";
   teachers: number | null;
+  rector: string;
+  /** Üniversitenin sayfasında bulunamadıysa boş */
+  dean: string | null;
+  head: string | null;
 }
 
 export interface Program {
@@ -45,7 +49,8 @@ export type Staff = Person[][];
 export interface Details {
   website: string | null;
   founded: number | null;
-  rector: string;
+  /** Program koduna göre 2023, 2024, 2025: [taban puan, kontenjan]. Sıralar Program.past içinde */
+  history: Record<string, [number | null, number | null][]>;
   phone: string;
   email: string | null;
   address: string;

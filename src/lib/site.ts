@@ -43,5 +43,7 @@ export const coverage = {
   departments: DEPARTMENTS.length,
   plans: DEPARTMENTS.filter((d) => d.plan !== "none").length,
   staff: Object.values(DETAILS).filter((d) => d.staff).length,
+  deans: DEPARTMENTS.filter((d) => d.dean).length,
+  heads: DEPARTMENTS.filter((d) => d.head).length,
   accredited: DEPARTMENTS.filter((d) => DETAILS[d.slug].accr.length).length,
 };
