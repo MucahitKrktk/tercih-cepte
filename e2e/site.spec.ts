@@ -77,6 +77,21 @@ test("üniversite adıyla ara, sonuç yoksa söyle", async ({ page }) => {
   await expect(page.getByText("Bu seçimlere uyan bölüm yok.")).toBeVisible();
 });
 
+test("fakülte filtresi bölüm ile şehir arasında ve ötekilerle birlikte çalışır", async ({ page }) => {
+  await page.goto("./");
+  await expect(page.locator(".groups legend")).toHaveText(["Başarı sırası aralığı", "Bölüm", "Fakülte", "Şehir", "Üniversite türü", "Ücret ve burs", "Öğretim dili"]);
+  const group = page.getByRole("group", { name: "Fakülte" });
+  await group.getByRole("checkbox", { name: /^Teknoloji/ }).check();
+  await page.getByRole("checkbox", { name: /^Ankara/ }).check();
+  await expect(page).toHaveURL(/\?fakulte=teknoloji-fakultesi&sehir=ankara$/);
+  await expect(rows(page)).toHaveCount(1);
+  await expect(rows(page).first()).toContainText("Gazi Üniversitesi");
+  await group.getByRole("button", { name: /^Tümünü göster/ }).click();
+  await page.getByLabel("Fakülte ara").fill("elektrik");
+  await group.getByRole("checkbox", { name: /^Elektrik-Elektronik/ }).check();
+  await expect(page.getByRole("button", { name: "Kaldır: Elektrik-Elektronik Fakültesi" })).toBeVisible();
+});
+
 test("başarı sırası aralığı", async ({ page }) => {
   await page.goto("./");
   const all = await total(page).textContent();
@@ -112,7 +127,7 @@ test("kartta her programın sırası ayrı yazar", async ({ page }) => {
 
 test("bütün şehirler açılır ve içinde aranır", async ({ page }) => {
   await page.goto("./");
-  await page.getByRole("button", { name: /^Tümünü göster/ }).nth(1).click();
+  await page.getByRole("group", { name: "Şehir" }).getByRole("button", { name: /^Tümünü göster/ }).click();
   await page.getByLabel("Şehir ara").fill("van");
   await page.getByRole("checkbox", { name: /^Van/ }).check();
   await page.getByRole("button", { name: "Daha az göster" }).click();

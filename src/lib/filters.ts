@@ -4,7 +4,7 @@ import { slugify } from "./format";
 import type { Department, Program } from "./types";
 
 export type Sort = "sira" | "ad";
-export type Key = "family" | "city" | "type" | "fee" | "lang";
+export type Key = "family" | "faculty" | "city" | "type" | "fee" | "lang";
 /** Her grupta birden çok seçim yapılabilir; boş liste "hepsi" demektir */
 export interface Filters extends Record<Key, string[]> {
   /** 2026 başarı sırası aralığı, uçlar dahil; 0 "sınır yok" demektir */
@@ -14,10 +14,11 @@ export interface Filters extends Record<Key, string[]> {
   sort: Sort;
 }
 
-export const EMPTY: Filters = { family: [], city: [], type: [], fee: [], lang: [], min: 0, max: 0, q: "", sort: "sira" };
+export const EMPTY: Filters = { family: [], faculty: [], city: [], type: [], fee: [], lang: [], min: 0, max: 0, q: "", sort: "sira" };
 
 const VALUE: Record<Key, (p: Program) => string> = {
   family: (p) => p.dept.family,
+  faculty: (p) => p.dept.faculty,
   city: (p) => p.dept.city,
   type: (p) => p.dept.type,
   fee: (p) => (p.fee === "Devlet" ? "Ücretsiz" : p.fee),
@@ -26,13 +27,14 @@ const VALUE: Record<Key, (p: Program) => string> = {
 
 export const OPTIONS: Record<Key, string[]> = {
   family: FAMILIES.map((f) => f.name),
+  faculty: [...new Set(REGULAR.map(VALUE.faculty))].sort((a, b) => a.localeCompare(b, "tr")),
   city: [...new Set(REGULAR.map(VALUE.city))].sort((a, b) => a.localeCompare(b, "tr")),
   type: ["Devlet", "Vakıf", "KKTC", "Yurt dışı"],
   fee: ["Ücretsiz", "Burslu", "%50 İndirimli", "%25 İndirimli", "Ücretli"],
   lang: ["Türkçe", "İngilizce", "Almanca", "Fransızca"],
 };
 
-const PARAM: Record<Key, string> = { family: "bolum", city: "sehir", type: "tur", fee: "burs", lang: "dil" };
+const PARAM: Record<Key, string> = { family: "bolum", faculty: "fakulte", city: "sehir", type: "tur", fee: "burs", lang: "dil" };
 export const KEYS = Object.keys(PARAM) as Key[];
 const slugOf = (key: Key, value: string) => (key === "family" ? FAMILIES.find((f) => f.name === value)!.slug : slugify(value));
 
@@ -55,7 +57,7 @@ export function fromQuery(search: string): Filters {
   const [min, max] = [Number(a ?? 0), Number(b ?? 0)];
   return {
     ...(min && max && min > max ? { min: max, max: min } : { min, max }),
-    family: values("family"), city: values("city"), type: values("type"), fee: values("fee"), lang: values("lang"),
+    family: values("family"), faculty: values("faculty"), city: values("city"), type: values("type"), fee: values("fee"), lang: values("lang"),
     q: (p.get("ara") ?? "").slice(0, 80),
     sort: p.get("sirala") === "ad" ? "ad" : "sira",
   };

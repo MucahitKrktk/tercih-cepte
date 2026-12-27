@@ -5,13 +5,16 @@ import { counts, EMPTY, KEYS, OPTIONS, type Filters, type Key } from "@/lib/filt
 import { fold } from "@/lib/format";
 import { RankRange } from "./RankFilter";
 
-const TITLES: Record<Key, string> = { family: "Bölüm", city: "Şehir", type: "Üniversite türü", fee: "Ücret ve burs", lang: "Öğretim dili" };
+const TITLES: Record<Key, string> = { family: "Bölüm", faculty: "Fakülte", city: "Şehir", type: "Üniversite türü", fee: "Ücret ve burs", lang: "Öğretim dili" };
 const SHORT = 6;
 /** Kısa listenin sırası sabittir: kutu işaretlenince seçenekler yer değiştirmesin. KKTC şehirleri "Üniversite türü"nden topluca seçilebildiği için sonda. */
 const TOP = Object.fromEntries(KEYS.map((k) => {
   const size = counts(EMPTY, 0, k);
   return [k, [...OPTIONS[k]].sort((a, b) => Number(a.startsWith("KKTC,")) - Number(b.startsWith("KKTC,")) || (size[b] ?? 0) - (size[a] ?? 0))];
 })) as Record<Key, string[]>;
+
+/** Seçeneği uzun olan gruplarda arama kutusu çıkar */
+const SEARCH: Partial<Record<Key, string>> = { faculty: "Fakülte ara", city: "Şehir ara" };
 
 export const optionLabel = (key: Key, value: string) => (key === "family" ? fullFamily(value) : value);
 
@@ -51,19 +54,19 @@ function Group({ name, filters, rank, onChange }: Props & { name: Key }) {
   return (
     <fieldset>
       <legend>{TITLES[name]}</legend>
-      {all && name === "city" && <input type="search" aria-label="Şehir ara" placeholder="Şehir ara" value={find} onChange={(e) => setFind(e.target.value)} />}
-      <div className={all && name === "city" ? "long" : undefined}>
+      {all && SEARCH[name] && <input type="search" aria-label={SEARCH[name]} placeholder={SEARCH[name]} value={find} onChange={(e) => setFind(e.target.value)} />}
+      <div className={all && SEARCH[name] ? "long" : undefined}>
         {list.map((v) => (
           <label key={v} className={count[v] || chosen.includes(v) ? undefined : "none"}>
             <input
               type="checkbox" checked={chosen.includes(v)}
               onChange={(e) => onChange({ [name]: e.target.checked ? [...chosen, v] : chosen.filter((x) => x !== v) })}
             />
-            <span>{name === "family" ? v.replace(/ ve$/, "") : v}</span>
+            <span>{name === "family" ? v.replace(/ ve$/, "") : name === "faculty" ? v.replace(/ Fakültesi$/, "") : v}</span>
             <span className="n">{count[v] ?? 0}</span>
           </label>
         ))}
-        {!list.length && <p className="gray small">Böyle bir şehir yok.</p>}
+        {!list.length && <p className="gray small">Aramana uyan seçenek yok.</p>}
       </div>
       {options.length > SHORT && (
         <button type="button" className="link" aria-expanded={all} onClick={() => { setAll(!all); setFind(""); }}>

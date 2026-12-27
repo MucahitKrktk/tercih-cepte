@@ -116,7 +116,7 @@ describe("başarı sırası", () => {
 
 describe("adres", () => {
   it("filtre → adres → filtre aynı kalır, virgüllü şehir bozulmaz", () => {
-    const x = f({ family: ["Yazılım", "Bilgisayar Bilimleri ve"], city: ["İstanbul", "KKTC, Girne"], type: ["Yurt dışı"], fee: ["Burslu", "%50 İndirimli"], lang: ["İngilizce"], min: 5000, max: 90000, q: "koç & sabancı ", sort: "ad" });
+    const x = f({ family: ["Yazılım", "Bilgisayar Bilimleri ve"], faculty: ["Mühendislik Fakültesi", "Mühendislik-Mimarlık Fakültesi"], city: ["İstanbul", "KKTC, Girne"], type: ["Yurt dışı"], fee: ["Burslu", "%50 İndirimli"], lang: ["İngilizce"], min: 5000, max: 90000, q: "koç & sabancı ", sort: "ad" });
     expect(toQuery(x)).toContain("sehir=istanbul,kktc-girne");
     expect(fromQuery(toQuery(x))).toEqual(x);
     expect(toQuery(EMPTY)).toBe("");
