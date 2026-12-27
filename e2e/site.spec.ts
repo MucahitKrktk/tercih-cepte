@@ -80,6 +80,10 @@ test("üniversite adıyla ara, sonuç yoksa söyle", async ({ page }) => {
 test("başarı sırası aralığı", async ({ page }) => {
   await page.goto("./");
   const all = await total(page).textContent();
+  await page.getByLabel("Başarı sıran").fill("70000");
+  await page.getByRole("button", { name: "Sıra aralığı", exact: true }).click(); // iki yol aynı anda açık kalmaz
+  await expect(page.getByLabel("Başarı sıran")).toHaveCount(0);
+  await expect(total(page)).toHaveText(all!);
   await page.getByLabel("En az başarı sırası").fill("100000");
   await page.getByLabel("En çok başarı sırası").fill("50000");
   await expect(total(page)).toHaveText(all!); // Uygula'ya basılmadan değişmez
@@ -93,6 +97,18 @@ test("başarı sırası aralığı", async ({ page }) => {
   await page.getByLabel("En çok başarı sırası").fill("1000");
   await page.keyboard.press("Enter");
   await expect(page.getByRole("button", { name: "Kaldır: Sıra en çok 1.000" })).toBeVisible();
+  await page.getByRole("button", { name: "Kendi sıram" }).click();
+  await expect(total(page)).toHaveText(all!);
+  await expect(page.getByLabel("Başarı sıran")).toHaveValue("");
+});
+
+test("kartta her programın sırası ayrı yazar", async ({ page }) => {
+  await page.goto("./?bolum=bilgisayar&ara=tobb");
+  const rank = page.locator(".program .rank").first();
+  await expect(rank.locator("dl > div")).toHaveText(["Burslu5.244", "%50 İndirimli51.456", "Ücretli139.395"]);
+  await page.getByRole("checkbox", { name: /^Burslu/ }).check();
+  await expect(rank.locator("b")).toHaveText("5.244"); // tek program kalınca etiketsiz
+  await expect(rank.locator("dl")).toHaveCount(0);
 });
 
 test("bütün şehirler açılır ve içinde aranır", async ({ page }) => {

@@ -3,37 +3,25 @@ import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { DEPARTMENTS } from "@/lib/data";
 import { setRank, useRank } from "@/lib/device";
 import { EMPTY, fromQuery, isFiltered, KEYS, search, toQuery, type Filters, type Sort } from "@/lib/filters";
-import { num, parseRank } from "@/lib/format";
+import { num } from "@/lib/format";
 import { atHome, listMemory, PAGE, setListQuery, useListQuery } from "@/lib/listState";
 import { FilterPanel, optionLabel } from "./FilterPanel";
 import { Header } from "./Header";
 import { ProgramCard } from "./ProgramCard";
+import { RankFilter } from "./RankFilter";
 
 const useClientLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 const rangeText = ({ min, max }: Filters) =>
   min && max ? `Sıra ${num(min)} – ${num(max)}` : min ? `Sıra en az ${num(min)}` : `Sıra en çok ${num(max)}`;
 
-function RankBox({ rank, onRank }: { rank: number; onRank: (n: number) => void }) {
-  // Yazarken nokta eklenip imleç oynamasın diye kutudaki metin ayrı tutulur
-  const [draft, setDraft] = useState<string | null>(null);
-  return (
-    <label>
-      Başarı sıran
-      <input
-        inputMode="numeric" autoComplete="off" placeholder="İstersen yaz, örneğin 70.000"
-        value={draft ?? (rank ? num(rank) : "")}
-        onChange={(e) => { setDraft(e.target.value); onRank(parseRank(e.target.value)); }}
-        onBlur={() => setDraft(null)}
-      />
-    </label>
-  );
-}
-
 export function ProgramList() {
   const query = useListQuery();
-  const rank = useRank();
   const filters = useMemo(() => fromQuery(query), [query]);
+  // Aynı anda biri geçerlidir; aralık içeren bir bağlantı açılınca adayın kayıtlı sırası karışmaz
+  const ranged = filters.min > 0 || filters.max > 0;
+  const saved = useRank();
+  const rank = ranged ? 0 : saved;
   const [limit, setLimitState] = useState(() => listMemory.limit);
   const list = useMemo(() => search(filters, rank), [filters, rank]);
 
@@ -62,7 +50,7 @@ export function ProgramList() {
 
   const chips = [
     ...(rank ? [{ text: `Sıran ${num(rank)}`, remove: () => changeRank(0) }] : []),
-    ...(filters.min || filters.max ? [{ text: rangeText(filters), remove: () => update({ min: 0, max: 0 }) }] : []),
+    ...(ranged ? [{ text: rangeText(filters), remove: () => update({ min: 0, max: 0 }) }] : []),
     ...KEYS.flatMap((k) => filters[k].map((v) => ({ text: optionLabel(k, v), remove: () => update({ [k]: filters[k].filter((x) => x !== v) }) }))),
   ];
 
@@ -78,7 +66,11 @@ export function ProgramList() {
               Üniversite
               <input type="search" placeholder="Adını yaz, örneğin Hacettepe" maxLength={80} value={filters.q} onChange={(e) => update({ q: e.target.value })} />
             </label>
-            <RankBox rank={rank} onRank={changeRank} />
+            <RankFilter
+              rank={rank} min={filters.min} max={filters.max}
+              onRank={(n) => { changeRank(n); if (ranged) update({ min: 0, max: 0 }); }}
+              onRange={(range) => { if (range.min || range.max) changeRank(0); update(range); }}
+            />
           </div>
         </div>
       </div>
@@ -102,6 +94,7 @@ export function ProgramList() {
             </div>
           )}
           {rank > 0 && list.length > 0 && <p className="note">2026’da {num(rank)}. sırayla girilebilen bölümler. Bu yıl sıralar değişebilir.</p>}
+          {ranged && list.length > 0 && <p className="note">2026’da son yerleşenin sırası bu aralıkta olan bölümler. Kontenjanı dolmayanlar burada görünmez.</p>}
           {!list.length && <p className="card pad">Bu seçimlere uyan bölüm yok. Bir filtreyi kaldır.</p>}
           <ul className="programs">{list.slice(0, limit).map((e) => <ProgramCard key={e.dept.slug} {...e} />)}</ul>
           {list.length > limit && <button type="button" className="btn light more" onClick={() => setLimit(limit + PAGE)}>Daha fazla göster</button>}
