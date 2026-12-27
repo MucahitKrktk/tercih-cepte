@@ -216,3 +216,12 @@ test("bölümleri tanıma: genel bakış → bölüm → karıştırılan bölü
   await expect(page.getByRole("heading", { name: "Mezunlar ne iş yapar?" })).toBeVisible();
   await expect(page.getByRole("heading", { name: /ile ders farkı/ })).toHaveCount(0);
 });
+
+test("fakülte kartta, bölüm sayfasında ve karşılaştırmada yazar", async ({ page }) => {
+  await page.goto("./?bolum=bilgisayar&ara=gazi");
+  await expect(rows(page).filter({ hasText: "Teknoloji Fakültesi" })).toHaveCount(1);
+  await page.goto("./program/tobb-ekonomi-ve-teknoloji-bilgisayar/");
+  await expect(page.locator(".title .faculty")).toHaveText("Mühendislik Fakültesi");
+  await page.goto("./karsilastir/?k=203190981");
+  await expect(page.getByRole("row", { name: /^Fakülte Mühendislik/ })).toBeVisible();
+});

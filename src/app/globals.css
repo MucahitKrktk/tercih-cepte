@@ -115,6 +115,7 @@ dt { font-size: 13.5px; color: var(--gray); }
 .tall .title { padding-bottom: 76px; }
 .title h1 { font-size: clamp(29px, 3.6vw, 42px); letter-spacing: -.022em; word-spacing: .06em; text-wrap: balance; }
 .title .lead { font-size: 20px; margin-top: 6px; line-height: 1.4; max-width: 740px; color: var(--navy); }
+.title .faculty { margin-top: 2px; color: var(--navy); }
 .title .where { margin-top: 14px; color: var(--navy); }
 .title .back { display: inline-block; font-size: 15px; margin-bottom: 16px; }
 .title .link { color: var(--navy); text-decoration-color: #14304f77; }

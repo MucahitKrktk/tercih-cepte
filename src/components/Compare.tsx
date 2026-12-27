@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useMemo, useSyncExternalStore, type ReactNode } from "react";
-import { BY_CODE, deptTitle, reason, variant } from "@/lib/data";
+import { BY_CODE, fullFamily, reason, variant } from "@/lib/data";
 import { readCodes, removeCompare, useCompare } from "@/lib/device";
 import { SUBJECTS } from "@/lib/families";
 import { akts, num, score } from "@/lib/format";
@@ -49,7 +49,7 @@ export function Compare() {
             {list.map((p) => (
               <th key={p.code} scope="col">
                 <Link className="link" href={`/program/${p.dept.slug}/`}><b>{p.dept.uni}</b></Link>
-                <br />{deptTitle(p.dept)}<br />
+                <br />{fullFamily(p.dept.family)}<br />
                 <button type="button" className="link gray small" aria-label={`Çıkar: ${p.dept.uni}`} onClick={() => remove(p.code)}>Çıkar</button>
               </th>
             ))}
@@ -60,6 +60,7 @@ export function Compare() {
           {row("2025 sırası", (p) => (p.past[2] ? num(p.past[2]) : "yok"))}
           {row("Puan", (p) => (p.score ? score(p.score) : "yok"))}
           {row("Yerleşen", (p) => `${p.placed} / ${p.quota}`)}
+          {row("Fakülte", (p) => p.dept.faculty)}
           {row("Şehir", (p) => p.dept.city)}
           {row("Dil ve burs", (p) => variant(p) + (p.special ? `, ${p.special}` : ""))}
           {row("Akreditasyon", (p) => p.accr ?? "kayıt yok")}

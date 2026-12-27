@@ -7,8 +7,9 @@ export interface Department {
   slug: string;
   uni: string;
   family: string;
-  /** Yalnızca aynı üniversitede iki fakültede açılan bölümlerde dolu */
-  faculty: string | null;
+  faculty: string;
+  /** Aynı üniversitede iki fakültede açılıyor; adının yanında fakültesi de yazılır */
+  split: boolean;
   city: string;
   type: UniType;
   mix: MixRow[] | null;

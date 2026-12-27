@@ -13,9 +13,9 @@ export const REGULAR = PROGRAMS.filter((p) => !p.special);
 
 export const fullFamily = (family: string) => family + " Mühendisliği";
 /** "Bilgisayar Mühendisliği, Teknoloji Fakültesi" */
-export const deptTitle = (d: Department) => fullFamily(d.family) + (d.faculty ? ", " + d.faculty : "");
+export const deptTitle = (d: Department) => fullFamily(d.family) + (d.split ? ", " + d.faculty : "");
 const searchText = new Map(departments.map((d) => {
-  const text = `${d.uni} ${d.city} ${fullFamily(d.family)} ${d.faculty ?? ""}`;
+  const text = `${d.uni} ${d.city} ${fullFamily(d.family)} ${d.split ? d.faculty : ""}`;
   return [d, { exact: foldCase(text), loose: fold(text) }];
 }));
 /** "koç" yalnızca Koç'u, "koc" Kocaeli'yi de bulur. */

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { memo } from "react";
-import { deptTitle, reason } from "@/lib/data";
+import { fullFamily, reason } from "@/lib/data";
 import type { Entry } from "@/lib/filters";
 import { num } from "@/lib/format";
 import type { Program } from "@/lib/types";
@@ -52,7 +52,8 @@ export const ProgramCard = memo(function ProgramCard({ dept: d, programs }: Entr
         <div>
           <p className="where"><span className={"badge " + TYPE_CLASS[d.type]}>{d.type}</span>{d.city}</p>
           <h3><Link href={`/program/${d.slug}/`} prefetch={false}>{d.uni}</Link></h3>
-          <p>{deptTitle(d)}</p>
+          <p>{fullFamily(d.family)}</p>
+          <p className="gray small">{d.faculty}</p>
         </div>
         <Rank programs={programs} />
       </div>

@@ -155,7 +155,8 @@ export default async function ProgramPage(props: Props) {
         <div className="title wrap">
           <ListLink className="link back">Listeye dön</ListLink>
           <h1>{d.uni}</h1>
-          <p className="lead">{deptTitle(d)}</p>
+          <p className="lead">{fullFamily(d.family)}</p>
+          <p className="faculty">{d.faculty}</p>
           <p className="where"><span className={"badge " + TYPE_CLASS[d.type]}>{d.type}</span>{d.city}</p>
           <p className="more-links">
             <Link className="link" href={`/bolum/${familyOf(d.family).slug}/`}>{fullFamily(d.family)} nedir?</Link>
