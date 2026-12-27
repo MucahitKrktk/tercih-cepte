@@ -8,7 +8,7 @@ import { atHome, listMemory, PAGE, setListQuery, useListQuery } from "@/lib/list
 import { FilterPanel, optionLabel } from "./FilterPanel";
 import { Header } from "./Header";
 import { ProgramCard } from "./ProgramCard";
-import { RankFilter } from "./RankFilter";
+import { OwnRank } from "./RankFilter";
 
 const useClientLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
@@ -66,16 +66,18 @@ export function ProgramList() {
               Üniversite
               <input type="search" placeholder="Adını yaz, örneğin Hacettepe" maxLength={80} value={filters.q} onChange={(e) => update({ q: e.target.value })} />
             </label>
-            <RankFilter
-              rank={rank} min={filters.min} max={filters.max}
-              onRank={(n) => { changeRank(n); if (ranged) update({ min: 0, max: 0 }); }}
-              onRange={(range) => { if (range.min || range.max) changeRank(0); update(range); }}
-            />
+            <label>
+              Kendi başarı sıran
+              <OwnRank rank={rank} onRank={(n) => { changeRank(n); if (ranged) update({ min: 0, max: 0 }); }} />
+            </label>
           </div>
         </div>
       </div>
       <main id="main" className="wrap layout">
-        <FilterPanel filters={filters} rank={rank} onChange={update} />
+        <FilterPanel
+          filters={filters} rank={rank} onChange={update}
+          onRange={(range) => { if (range.min || range.max) changeRank(0); update(range); }}
+        />
         <div>
           <div className="bar">
             <h2 aria-live="polite">{list.length} bölüm</h2>

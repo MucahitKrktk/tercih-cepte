@@ -29,7 +29,7 @@ test("filtrele, bölüme gir, aynı yere dön", async ({ page }) => {
   await expect(page.getByRole("checkbox", { name: /^Ankara/ })).not.toBeChecked();
   await expect(page).toHaveURL(/\/\?bolum=bilgisayar,yazilim&sehir=istanbul$/);
   await expect(total(page)).not.toHaveText(all!);
-  await page.getByLabel("Başarı sıran").fill("70000");
+  await page.getByLabel("Kendi başarı sıran").fill("70000");
   await expect(page.locator(".note")).toHaveText("2026’da 70.000. sırayla girilebilen bölümler. Bu yıl sıralar değişebilir.");
   await expect(page).toHaveURL(/sehir=istanbul$/); // sıra adrese yazılmaz
   const text = await total(page).textContent();
@@ -51,10 +51,10 @@ test("filtrele, bölüme gir, aynı yere dön", async ({ page }) => {
 
   await page.reload();
   await expect(total(page)).toHaveText(text!);
-  await expect(page.getByLabel("Başarı sıran")).toHaveValue("70.000");
+  await expect(page.getByLabel("Kendi başarı sıran")).toHaveValue("70.000");
   await page.getByRole("button", { name: "Hepsini temizle" }).click();
   await expect(total(page)).toHaveText(all!);
-  await expect(page.getByLabel("Başarı sıran")).toHaveValue("");
+  await expect(page.getByLabel("Kendi başarı sıran")).toHaveValue("");
 });
 
 test("tarayıcının geri düğmesi de filtreyi korur", async ({ page }) => {
@@ -80,15 +80,14 @@ test("üniversite adıyla ara, sonuç yoksa söyle", async ({ page }) => {
 test("başarı sırası aralığı", async ({ page }) => {
   await page.goto("./");
   const all = await total(page).textContent();
-  await page.getByLabel("Başarı sıran").fill("70000");
-  await page.getByRole("button", { name: "Sıra aralığı", exact: true }).click(); // iki yol aynı anda açık kalmaz
-  await expect(page.getByLabel("Başarı sıran")).toHaveCount(0);
-  await expect(total(page)).toHaveText(all!);
+  await page.getByLabel("Kendi başarı sıran").fill("70000");
+  const own = await total(page).textContent();
   await page.getByLabel("En az başarı sırası").fill("100000");
   await page.getByLabel("En çok başarı sırası").fill("50000");
-  await expect(total(page)).toHaveText(all!); // Uygula'ya basılmadan değişmez
+  await expect(total(page)).toHaveText(own!); // Uygula'ya basılmadan değişmez
   await page.getByRole("button", { name: "Uygula" }).click();
   await expect(page).toHaveURL(/sira=50000-100000$/);
+  await expect(page.getByLabel("Kendi başarı sıran")).toHaveValue(""); // ikisi aynı anda geçerli olmaz
   await expect(page.getByLabel("En az başarı sırası")).toHaveValue("50.000"); // ters yazılan düzelir
   await expect(page.locator(".program .rank b").first()).toHaveText(/^5\d\.\d{3}/);
   await page.getByRole("button", { name: "Kaldır: Sıra 50.000 – 100.000" }).click();
@@ -97,9 +96,9 @@ test("başarı sırası aralığı", async ({ page }) => {
   await page.getByLabel("En çok başarı sırası").fill("1000");
   await page.keyboard.press("Enter");
   await expect(page.getByRole("button", { name: "Kaldır: Sıra en çok 1.000" })).toBeVisible();
-  await page.getByRole("button", { name: "Kendi sıram" }).click();
-  await expect(total(page)).toHaveText(all!);
-  await expect(page.getByLabel("Başarı sıran")).toHaveValue("");
+  await page.getByLabel("Kendi başarı sıran").fill("70000");
+  await expect(total(page)).toHaveText(own!);
+  await expect(page.getByLabel("En çok başarı sırası")).toHaveValue("");
 });
 
 test("kartta her programın sırası ayrı yazar", async ({ page }) => {

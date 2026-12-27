@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { fullFamily } from "@/lib/data";
 import { counts, EMPTY, KEYS, OPTIONS, type Filters, type Key } from "@/lib/filters";
 import { fold } from "@/lib/format";
+import { RankRange } from "./RankFilter";
 
 const TITLES: Record<Key, string> = { family: "Bölüm", city: "Şehir", type: "Üniversite türü", fee: "Ücret ve burs", lang: "Öğretim dili" };
 const SHORT = 6;
@@ -15,16 +16,21 @@ const TOP = Object.fromEntries(KEYS.map((k) => {
 export const optionLabel = (key: Key, value: string) => (key === "family" ? fullFamily(value) : value);
 
 interface Props { filters: Filters; rank: number; onChange: (patch: Partial<Filters>) => void }
+type PanelProps = Props & { onRange: (range: { min: number; max: number }) => void };
 
-export function FilterPanel({ filters, rank, onChange }: Props) {
+export function FilterPanel({ filters, rank, onChange, onRange }: PanelProps) {
   const [shown, setShown] = useState(false);
-  const chosen = KEYS.reduce((n, k) => n + filters[k].length, 0);
+  const chosen = KEYS.reduce((n, k) => n + filters[k].length, filters.min || filters.max ? 1 : 0);
   return (
     <div className="filters">
       <button type="button" className="btn light toggle" aria-expanded={shown} aria-controls="filters" onClick={() => setShown(!shown)}>
         {shown ? "Filtreleri kapat" : chosen ? `Filtrele (${chosen} seçili)` : "Filtrele"}
       </button>
       <div id="filters" className={"card groups" + (shown ? " shown" : "")}>
+        <fieldset>
+          <legend>Başarı sırası aralığı</legend>
+          <RankRange min={filters.min} max={filters.max} onRange={onRange} />
+        </fieldset>
         {KEYS.map((key) => <Group key={key} name={key} filters={filters} rank={rank} onChange={onChange} />)}
       </div>
     </div>

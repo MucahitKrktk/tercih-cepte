@@ -2,42 +2,15 @@
 import { useState } from "react";
 import { num, parseRank } from "@/lib/format";
 
-interface Props {
-  rank: number;
-  min: number;
-  max: number;
-  onRank: (n: number) => void;
-  onRange: (range: { min: number; max: number }) => void;
-}
-
 const text = (n: number) => (n ? num(n) : "");
 
-/** Sıraya göre süzmenin iki yolu. İkisi aynı anda açılmaz: biri "nereye girebilirim", öbürü "bu sıralarda neler var". */
-export function RankFilter({ rank, min, max, onRank, onRange }: Props) {
-  const [picked, setPicked] = useState<"own" | "range" | null>(null);
-  const mode = min || max ? "range" : picked ?? "own";
-  const pick = (next: "own" | "range") => {
-    setPicked(next);
-    if (next === "own" && (min || max)) onRange({ min: 0, max: 0 });
-    if (next === "range" && rank) onRank(0);
-  };
-  return (
-    <div>
-      <div className="modes" role="group" aria-label="Sıraya göre süz">
-        <button type="button" aria-pressed={mode === "own"} onClick={() => pick("own")}>Kendi sıram</button>
-        <button type="button" aria-pressed={mode === "range"} onClick={() => pick("range")}>Sıra aralığı</button>
-      </div>
-      {mode === "own" ? <Own rank={rank} onRank={onRank} /> : <Range min={min} max={max} onRange={onRange} />}
-    </div>
-  );
-}
-
-function Own({ rank, onRank }: Pick<Props, "rank" | "onRank">) {
+/** Adayın kendi sırası: 2026'da o sırayla girilebilen bölümler kalır. */
+export function OwnRank({ rank, onRank }: { rank: number; onRank: (n: number) => void }) {
   // Yazarken nokta eklenip imleç oynamasın diye kutudaki metin ayrı tutulur
   const [draft, setDraft] = useState<string | null>(null);
   return (
     <input
-      inputMode="numeric" autoComplete="off" aria-label="Başarı sıran" placeholder="Girebileceklerini gör, örneğin 70.000"
+      inputMode="numeric" autoComplete="off" placeholder="Girebileceklerini gör, örneğin 70.000"
       value={draft ?? text(rank)}
       onChange={(e) => { setDraft(e.target.value); onRank(parseRank(e.target.value)); }}
       onBlur={() => setDraft(null)}
@@ -45,8 +18,8 @@ function Own({ rank, onRank }: Pick<Props, "rank" | "onRank">) {
   );
 }
 
-/** Yazılanlar "Uygula"ya basınca geçerli olur: ikinci sayı yazılırken liste boşalmasın. */
-function Range({ min, max, onRange }: Pick<Props, "min" | "max" | "onRange">) {
+/** İki sıra arasındaki bölümler. Yazılanlar "Uygula"ya basınca geçerli olur: ikinci sayı yazılırken liste boşalmasın. */
+export function RankRange({ min, max, onRange }: { min: number; max: number; onRange: (range: { min: number; max: number }) => void }) {
   const [draft, setDraft] = useState([text(min), text(max)]);
   const [applied, setApplied] = useState([min, max]);
   // Aralık dışarıdan değiştiyse (etiket kaldırıldı, hepsi temizlendi) kutular da değişsin
@@ -73,7 +46,7 @@ function Range({ min, max, onRange }: Pick<Props, "min" | "max" | "onRange">) {
       }}
     >
       {field(0, "En az")}<span aria-hidden="true">–</span>{field(1, "En çok")}
-      <button type="submit" className="btn">Uygula</button>
+      <button type="submit" className="btn light">Uygula</button>
     </form>
   );
 }
